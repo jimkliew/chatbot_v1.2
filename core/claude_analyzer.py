@@ -3,15 +3,16 @@ Enterprise Claude Persona Analyzer
 Uses Claude with temperature=0.1 for consistent, deterministic analysis
 """
 
-import anthropic
-import yaml
-import json
+import logging
 import os
 import time
-from pathlib import Path
-from typing import Dict, Any, Optional, List
 from dataclasses import dataclass
-import logging
+from pathlib import Path
+from typing import Any
+
+import anthropic
+import yaml
+
 from .config_manager import ConfigManager
 
 logger = logging.getLogger(__name__)
@@ -20,8 +21,8 @@ logger = logging.getLogger(__name__)
 class AnalysisResult:
     """Result of persona analysis"""
     success: bool
-    config: Optional[Dict[str, Any]] = None
-    error: Optional[str] = None
+    config: dict[str, Any] | None = None
+    error: str | None = None
     processing_time: float = 0.0
     tokens_used: int = 0
 
@@ -33,7 +34,7 @@ class ClaudePersonaAnalyzer:
         self.client = self._initialize_client()
         self.analysis_cache = {}
         
-    def _initialize_client(self) -> Optional[anthropic.Anthropic]:
+    def _initialize_client(self) -> anthropic.Anthropic | None:
         """Initialize Claude client with error handling"""
         api_key = os.getenv(self.config.api.anthropic_api_key_env)
         if not api_key:
@@ -77,7 +78,7 @@ class ClaudePersonaAnalyzer:
             # Parse SRT file
             from .srt_parser import SRTParser
             parser = SRTParser(srt_file_path)
-            segments = parser.parse_srt()
+            parser.parse_srt()
             dialogue = parser.extract_dialogue_only()
             
             if not dialogue:
@@ -132,7 +133,7 @@ class ClaudePersonaAnalyzer:
                 processing_time=time.time() - start_time
             )
     
-    def _call_claude_with_retry(self, prompt: str) -> Optional[Any]:
+    def _call_claude_with_retry(self, prompt: str) -> Any | None:
         """Call Claude with retry logic and exponential backoff"""
         
         for attempt in range(self.config.api.retry_attempts):
@@ -154,10 +155,10 @@ class ClaudePersonaAnalyzer:
                 if attempt < self.config.api.retry_attempts - 1:
                     time.sleep(2 ** attempt)  # Exponential backoff
                 else:
-                    logger.error(f"All Claude call attempts failed")
+                    logger.error("All Claude call attempts failed")
                     return None
     
-    def _create_enterprise_analysis_prompt(self, dialogue: List[str], persona_id: str) -> str:
+    def _create_enterprise_analysis_prompt(self, dialogue: list[str], persona_id: str) -> str:
         """Create comprehensive analysis prompt for enterprise use"""
         
         # Combine dialogue into readable text (limit to first 100 segments for efficiency)
@@ -225,7 +226,7 @@ Quality standards:
 - Consistency: All elements should work together for coherent persona
 """
     
-    def _parse_claude_response(self, response: Any, persona_id: str, srt_file_path: str) -> Dict[str, Any]:
+    def _parse_claude_response(self, response: Any, persona_id: str, srt_file_path: str) -> dict[str, Any]:
         """Parse Claude's response with robust error handling"""
         
         try:
@@ -257,7 +258,7 @@ Quality standards:
             logger.error(f"Error parsing Claude response: {e}")
             raise
     
-    def _validate_persona_config(self, config: Dict[str, Any]) -> bool:
+    def _validate_persona_config(self, config: dict[str, Any]) -> bool:
         """Validate generated persona configuration"""
         
         required_fields = ['name', 'display_name', 'themes', 'key_topics']
@@ -279,7 +280,7 @@ Quality standards:
         
         return True
     
-    def batch_analyze(self, srt_files: Dict[str, str]) -> Dict[str, AnalysisResult]:
+    def batch_analyze(self, srt_files: dict[str, str]) -> dict[str, AnalysisResult]:
         """Analyze multiple SRT files in batch"""
         
         results = {}

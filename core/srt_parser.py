@@ -3,10 +3,11 @@ Universal SRT Parser for Interview Files
 Generic parser that works with any interview SRT file
 """
 
-import re
-from typing import List, Dict, Any
-from dataclasses import dataclass
 import json
+import re
+from dataclasses import dataclass
+from typing import Any
+
 
 @dataclass
 class SRTSegment:
@@ -22,11 +23,11 @@ class SRTParser:
     
     def __init__(self, srt_file_path: str):
         self.srt_file_path = srt_file_path
-        self.segments: List[SRTSegment] = []
-        self.dialogue_only: List[str] = []
+        self.segments: list[SRTSegment] = []
+        self.dialogue_only: list[str] = []
         self.content_summary = {}
         
-    def parse_srt(self) -> List[SRTSegment]:
+    def parse_srt(self) -> list[SRTSegment]:
         """Parse SRT file into structured segments"""
         with open(self.srt_file_path, 'r', encoding='utf-8') as file:
             content = file.read()
@@ -79,7 +80,7 @@ class SRTParser:
         
         return time_to_seconds(end_time) - time_to_seconds(start_time)
     
-    def extract_dialogue_only(self) -> List[str]:
+    def extract_dialogue_only(self) -> list[str]:
         """Extract only actual dialogue, filtering out music and sound effects"""
         dialogue_segments = []
         
@@ -102,7 +103,7 @@ class SRTParser:
         self.dialogue_only = dialogue_segments
         return dialogue_segments
     
-    def create_content_chunks(self) -> List[Dict[str, Any]]:
+    def create_content_chunks(self) -> list[dict[str, Any]]:
         """Create content chunks for vector database storage"""
         chunks = []
         
@@ -184,7 +185,7 @@ class SRTParser:
         
         return 'general'
     
-    def generate_person_summary(self) -> Dict[str, Any]:
+    def generate_person_summary(self) -> dict[str, Any]:
         """Generate a summary of the person from their interview"""
         if not self.dialogue_only:
             self.extract_dialogue_only()
@@ -205,7 +206,7 @@ class SRTParser:
         
         return summary
     
-    def _extract_themes(self, full_text: str) -> List[str]:
+    def _extract_themes(self, full_text: str) -> list[str]:
         """Extract main themes from the interview"""
         theme_patterns = {
             'identity': ['name', 'age', 'born', 'raised', 'background', 'heritage'],
@@ -235,7 +236,7 @@ class SRTParser:
         sorted_themes = sorted(theme_scores.items(), key=lambda x: x[1], reverse=True)
         return [theme for theme, score in sorted_themes[:5]]
     
-    def _extract_key_topics(self, full_text: str) -> List[str]:
+    def _extract_key_topics(self, full_text: str) -> list[str]:
         """Extract key topics discussed"""
         # This is a simplified version - in practice, you might use more sophisticated NLP
         topics = []
@@ -256,7 +257,7 @@ class SRTParser:
         
         return topics[:5]  # Return top 5 topics
     
-    def _analyze_communication_style(self) -> Dict[str, Any]:
+    def _analyze_communication_style(self) -> dict[str, Any]:
         """Analyze the person's communication style"""
         if not self.dialogue_only:
             return {}
@@ -286,7 +287,7 @@ class SRTParser:
             'formality_score': formal_count / (formal_count + informal_count + 1)
         }
     
-    def _assess_content_quality(self) -> Dict[str, Any]:
+    def _assess_content_quality(self) -> dict[str, Any]:
         """Assess the quality of the interview content"""
         if not self.dialogue_only:
             return {}
@@ -302,7 +303,7 @@ class SRTParser:
             'average_segment_length': total_words / len(self.dialogue_only) if self.dialogue_only else 0
         }
     
-    def export_for_vector_db(self, output_file: str = None) -> List[Dict[str, Any]]:
+    def export_for_vector_db(self, output_file: str = None) -> list[dict[str, Any]]:
         """Export processed content for vector database storage"""
         chunks = self.create_content_chunks()
         

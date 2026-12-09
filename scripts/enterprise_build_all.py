@@ -4,15 +4,19 @@ Enterprise Multi-Persona Builder
 Automated script to process all SRT files and create personas at scale
 """
 
-import os
 import sys
-import yaml
-import click
-from pathlib import Path
-from typing import Dict, List
 import time
+from pathlib import Path
+
+import click
 from rich.console import Console
-from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TimeElapsedColumn
+from rich.progress import (
+    BarColumn,
+    Progress,
+    SpinnerColumn,
+    TextColumn,
+    TimeElapsedColumn,
+)
 from rich.table import Table
 
 # Add project root to path
@@ -32,7 +36,7 @@ console = Console()
 def main(config: str, data_dir: str, max_workers: int, dry_run: bool, force: bool):
     """Build all personas from SRT files"""
     
-    console.print(f"[bold blue]Enterprise Multi-Persona Builder[/bold blue]")
+    console.print("[bold blue]Enterprise Multi-Persona Builder[/bold blue]")
     console.print(f"Configuration: {config}")
     console.print(f"Data directory: {data_dir}")
     console.print(f"Max workers: {max_workers}")
@@ -130,7 +134,7 @@ def main(config: str, data_dir: str, max_workers: int, dry_run: bool, force: boo
     console.print(f"Total tokens used: {stats['total_tokens_used']}")
     console.print(f"Average processing time: {stats['average_processing_time']:.2f}s")
 
-def find_srt_files(data_dir: str) -> Dict[str, str]:
+def find_srt_files(data_dir: str) -> dict[str, str]:
     """Find all SRT files and generate persona IDs"""
     srt_files = {}
     data_path = Path(data_dir)

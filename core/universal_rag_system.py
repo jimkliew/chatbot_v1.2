@@ -3,13 +3,12 @@ Universal RAG (Retrieval-Augmented Generation) System
 Generic RAG system that works for any persona with FAISS vector database
 """
 
-import numpy as np
 import json
-import re
-from typing import List, Dict, Any, Optional, Tuple
 from dataclasses import dataclass
-import pickle
 from pathlib import Path
+from typing import Any
+
+import numpy as np
 
 # Vector database and embeddings
 try:
@@ -23,6 +22,7 @@ except ImportError:
 
 from .srt_parser import SRTParser
 
+
 @dataclass
 class DocumentChunk:
     """Represents a chunk of interview content"""
@@ -30,8 +30,8 @@ class DocumentChunk:
     content: str
     theme: str
     timestamp: str
-    metadata: Dict[str, Any]
-    embedding: Optional[np.ndarray] = None
+    metadata: dict[str, Any]
+    embedding: np.ndarray | None = None
 
 class UniversalRAGSystem:
     """
@@ -39,11 +39,11 @@ class UniversalRAGSystem:
     Uses FAISS for fast semantic similarity search
     """
     
-    def __init__(self, persona_id: str, persona_config: Dict[str, Any], model_name: str = "all-MiniLM-L6-v2"):
+    def __init__(self, persona_id: str, persona_config: dict[str, Any], model_name: str = "all-MiniLM-L6-v2"):
         self.persona_id = persona_id
         self.persona_config = persona_config
         self.model_name = model_name
-        self.chunks: List[DocumentChunk] = []
+        self.chunks: list[DocumentChunk] = []
         self.faiss_index = None
         self.embeddings_model = None
         
@@ -53,7 +53,7 @@ class UniversalRAGSystem:
         # Extract persona context for prompt engineering
         self.persona_context = self._extract_persona_context()
     
-    def _extract_persona_context(self) -> Dict[str, Any]:
+    def _extract_persona_context(self) -> dict[str, Any]:
         """Extract persona context from configuration"""
         return {
             'name': self.persona_config.get('name', 'Unknown'),
@@ -67,7 +67,7 @@ class UniversalRAGSystem:
             'life_experiences': self.persona_config.get('life_experiences', [])
         }
     
-    def process_srt_file(self, srt_file_path: str) -> List[DocumentChunk]:
+    def process_srt_file(self, srt_file_path: str) -> list[DocumentChunk]:
         """Process the entire SRT file and create semantic chunks"""
         
         # Parse SRT file
@@ -274,7 +274,7 @@ class UniversalRAGSystem:
         
         print(f"🔍 Built FAISS index with {self.faiss_index.ntotal} vectors")
     
-    def search_relevant_context(self, query: str, top_k: int = 5) -> List[Tuple[DocumentChunk, float]]:
+    def search_relevant_context(self, query: str, top_k: int = 5) -> list[tuple[DocumentChunk, float]]:
         """Search for most relevant context chunks for a given query"""
         if not FAISS_AVAILABLE or self.faiss_index is None:
             print("❌ FAISS index not available. Using simple text matching.")
@@ -295,7 +295,7 @@ class UniversalRAGSystem:
         
         return results
     
-    def _simple_text_search(self, query: str, top_k: int = 5) -> List[Tuple[DocumentChunk, float]]:
+    def _simple_text_search(self, query: str, top_k: int = 5) -> list[tuple[DocumentChunk, float]]:
         """Fallback text-based search when FAISS is not available"""
         query_words = set(query.lower().split())
         
@@ -317,7 +317,7 @@ class UniversalRAGSystem:
         relevant_chunks = self.search_relevant_context(user_query, top_k=3)
         
         if not relevant_chunks:
-            return f"I'd be happy to share my thoughts based on my experiences."
+            return "I'd be happy to share my thoughts based on my experiences."
         
         # Combine relevant context
         context_parts = []
@@ -419,7 +419,7 @@ class UniversalRAGSystem:
         
         print(f"📂 Loaded RAG system from {directory}")
 
-def create_persona_chatbot_prompt(user_query: str, context: str, persona_config: Dict[str, Any]) -> str:
+def create_persona_chatbot_prompt(user_query: str, context: str, persona_config: dict[str, Any]) -> str:
     """Create a comprehensive prompt for any persona chatbot"""
     
     name = persona_config.get('name', 'Unknown')
