@@ -3,14 +3,12 @@ Enterprise Configuration Management
 Handles all system configuration with validation and hot-reloading
 """
 
-import os
-import yaml
-import json
-from pathlib import Path
-from typing import Dict, Any, Optional
-from pydantic import BaseModel, Field, validator
-from dataclasses import dataclass
 import logging
+from pathlib import Path
+from typing import Any
+
+import yaml
+from pydantic import BaseModel, Field
 
 logger = logging.getLogger(__name__)
 
@@ -116,7 +114,7 @@ class ConfigManager:
         """Get current configuration"""
         return self.config
     
-    def update_config(self, updates: Dict[str, Any]) -> bool:
+    def update_config(self, updates: dict[str, Any]) -> bool:
         """Update configuration and save to file"""
         try:
             # Update config

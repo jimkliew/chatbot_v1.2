@@ -4,21 +4,18 @@ Manages multiple AI personas with enterprise-grade features
 """
 
 import json
-import pickle
-import yaml
-import os
-import time
-from pathlib import Path
-from typing import Dict, Any, List, Optional, Tuple
-from dataclasses import dataclass, asdict
 import logging
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import threading
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
 
-from .config_manager import ConfigManager
 from .claude_analyzer import ClaudePersonaAnalyzer
-from .universal_rag_system import UniversalRAGSystem
+from .config_manager import ConfigManager
 from .monitoring import MonitoringManager
+from .universal_rag_system import UniversalRAGSystem
 
 logger = logging.getLogger(__name__)
 
@@ -43,8 +40,8 @@ class PersonaManager:
         self.config = config_manager.get_config()
         self.monitoring = MonitoringManager(config_manager)
         self.claude_analyzer = ClaudePersonaAnalyzer(config_manager)
-        self.personas: Dict[str, UniversalRAGSystem] = {}
-        self.metadata: Dict[str, PersonaMetadata] = {}
+        self.personas: dict[str, UniversalRAGSystem] = {}
+        self.metadata: dict[str, PersonaMetadata] = {}
         self.lock = threading.Lock()
         
         # Load existing personas
@@ -157,7 +154,7 @@ class PersonaManager:
             self._update_persona_status(persona_id, "error", str(e))
             return False
     
-    def batch_add_personas(self, srt_files: Dict[str, str], max_workers: int = 4) -> Dict[str, bool]:
+    def batch_add_personas(self, srt_files: dict[str, str], max_workers: int = 4) -> dict[str, bool]:
         """Add multiple personas concurrently"""
         
         results = {}
@@ -179,11 +176,11 @@ class PersonaManager:
         
         return results
     
-    def get_persona(self, persona_id: str) -> Optional[UniversalRAGSystem]:
+    def get_persona(self, persona_id: str) -> UniversalRAGSystem | None:
         """Get specific persona"""
         return self.personas.get(persona_id)
     
-    def list_personas(self) -> List[Dict[str, Any]]:
+    def list_personas(self) -> list[dict[str, Any]]:
         """List all personas with metadata"""
         personas_list = []
         
@@ -244,7 +241,7 @@ class PersonaManager:
             logger.error(f"Error deleting persona {persona_id}: {e}")
             return False
     
-    def get_persona_stats(self) -> Dict[str, Any]:
+    def get_persona_stats(self) -> dict[str, Any]:
         """Get comprehensive statistics about all personas"""
         stats = {
             'total_personas': len(self.personas),

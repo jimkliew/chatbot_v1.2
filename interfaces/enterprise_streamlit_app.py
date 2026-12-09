@@ -3,20 +3,22 @@ Enterprise Multi-Persona Streamlit Interface
 Professional interface for managing and chatting with multiple personas
 """
 
-import streamlit as st
 import sys
-from pathlib import Path
 import time
-from typing import Dict, Any
+from pathlib import Path
+
+import streamlit as st
 
 # Add project root to path
 sys.path.append(str(Path(__file__).parent.parent))
 
+import os
+
+import anthropic
+
 from core.config_manager import ConfigManager
 from core.persona_manager import PersonaManager
 from core.universal_rag_system import create_persona_chatbot_prompt
-import anthropic
-import os
 
 # Page configuration
 st.set_page_config(

@@ -3,13 +3,12 @@ Enterprise Monitoring and Metrics
 Comprehensive monitoring for the multi-persona chatbot system
 """
 
-import time
 import threading
-from typing import Dict, Any, Optional
 from dataclasses import dataclass
-import logging
-from prometheus_client import Counter, Histogram, Gauge, start_http_server
+from typing import Any
+
 import structlog
+from prometheus_client import Counter, Gauge, Histogram, start_http_server
 
 logger = structlog.get_logger()
 
@@ -62,7 +61,7 @@ class MonitoringManager:
                 if "Address already in use" in str(e):
                     logger.warning(f"Port {self.config.monitoring.metrics_port} is already in use. Prometheus metrics server not started.")
                 else:
-                    raise e
+                    raise
         
         # Configure structured logging
         structlog.configure(
@@ -150,7 +149,7 @@ class MonitoringManager:
                 cache_hit_rate=self.metrics.cache_hit_rate
             )
     
-    def log_system_event(self, event_type: str, details: Dict[str, Any]):
+    def log_system_event(self, event_type: str, details: dict[str, Any]):
         """Log system event with structured logging"""
         logger.info(
             f"System event: {event_type}",
